@@ -1,0 +1,62 @@
+ConvNeXt-Tiny · resultados en el conjunto de PRUEBA
+
+              precision    recall  f1-score   support
+
+        sano     0.9075    0.9520    0.9292      1041
+       plaga     0.9443    0.9158    0.9298      1259
+    bacteria     0.9545    0.9258    0.9399       431
+
+    accuracy                         0.9312      2731
+   macro avg     0.9355    0.9312    0.9330      2731
+weighted avg     0.9319    0.9312    0.9312      2731
+
+Exactitud balanceada (prueba): 0.9312
+Sin dudosas: 0.9397
+Exactitud balanceada (validación): 0.9315
+
+Matriz de confusión (filas=real, columnas=predicho, orden ['sano', 'plaga', 'bacteria'])
+[[ 991   48    2]
+ [  89 1153   17]
+ [  12   20  399]]
+
+Acierto por fuente:
+   clase fuente  acierto   n
+    sano     bd   0.9286  42
+    sano   hoja   0.9310  29
+    sano   pdoc   1.0000   9
+    sano   tlid   0.9685 254
+    sano    tom   0.9949 197
+    sano   tuta   0.8720 211
+    sano  tuta1   0.9699 299
+   plaga  acaro   0.9815 324
+   plaga     bd   0.9843 127
+   plaga   hoja   0.9474  19
+   plaga   pdoc   1.0000   1
+   plaga   tlid   0.9140 407
+   plaga    tom   0.9457  92
+   plaga   tuta   0.7951 244
+   plaga  tuta1   0.8444  45
+bacteria     bd   0.5000  20
+bacteria  campo   1.0000  81
+bacteria   hoja   0.9412  17
+bacteria   pdoc   1.0000  14
+bacteria   tlid   0.9258 256
+bacteria    tom   0.9535  43
+
+Línea base MLP en prueba:
+              precision    recall  f1-score   support
+
+        sano     0.6390    0.8127    0.7154      1041
+       plaga     0.7948    0.5107    0.6219      1259
+    bacteria     0.5920    0.8213    0.6880       431
+
+    accuracy                         0.6748      2731
+   macro avg     0.6753    0.7149    0.6751      2731
+weighted avg     0.7034    0.6748    0.6680      2731
+
+Exactitud balanceada MLP (prueba): 0.7149
+
+Comparación:
+                           modelo  parámetros (M)  exactitud  exactitud balanceada  F1 macro
+                 MLP (línea base)             6.4     0.6748                0.7149    0.6751
+ConvNeXt-Tiny (transfer learning)            27.8     0.9312                0.9312    0.9330

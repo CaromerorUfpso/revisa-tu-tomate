@@ -1,0 +1,55 @@
+REVISA TU TOMATE
+================
+
+Qué hace
+--------
+Subes una foto de una planta, hoja o fruto de tomate y el programa te dice si
+se ve SANO, si tiene una PLAGA o si tiene una BACTERIA. Si la foto no tiene un
+tomate, te avisa con el mensaje "Esto no es un tomate".
+
+Cómo ponerlo a funcionar (solo la primera vez)
+----------------------------------------------
+1. Instala Node.js desde https://nodejs.org (botón "LTS"). Si ya lo tienes, sáltate este paso.
+2. Abre la carpeta "Dataset de Tomates".
+3. Haz doble clic en "Iniciar.bat".
+   La primera vez tarda uno o dos minutos preparándose.
+
+Cómo usarlo (cada vez)
+----------------------
+1. Doble clic en "Iniciar.bat". Se abre una ventana negra y, a los pocos
+   segundos, el navegador con la aplicación.
+   Si el navegador no se abre solo, escribe en la barra de direcciones:
+   http://localhost:5000
+2. Toca "Elegir foto" (o arrastra la foto al recuadro).
+   En el celular aparece también el botón "Tomar foto".
+3. Espera un momento y lee el resultado: el color, el mensaje y un consejo.
+4. Para revisar otra, toca "Revisar otra foto".
+5. Con los botones "A−" y "A+" de arriba a la derecha cambias el tamaño de la letra.
+
+La ventana negra es el programa. Déjala abierta mientras uses la aplicación y
+ciérrala cuando termines.
+
+Usarlo desde el celular
+-----------------------
+Con el computador y el celular en la misma red wifi, la ventana negra muestra
+una dirección del tipo http://192.168.x.x:5000. Escríbela en el navegador del
+celular. Si Windows pregunta si permite el acceso a la red, acepta en "Redes privadas".
+
+Consejos para una foto buena
+----------------------------
+- De cerca, con buena luz y sin que salga borrosa.
+- Que se vea la parte afectada (manchas en hojas, tallo, fruto).
+- Si el resultado dice "No estamos muy seguros", prueba con otra foto.
+
+Volver a entrenar (solo para quien mantiene el proyecto)
+-------------------------------------------------------
+Requiere Python con torch (CUDA), timm, open_clip_torch, scikit-learn, onnx.
+Desde la carpeta "Dataset de Tomates":
+  python entrenamiento/descargar_datasets.py   (solo la primera vez)
+  python entrenamiento/preparar_datos.py
+  python entrenamiento/entrenar.py
+  python entrenamiento/filtro_tomate.py
+  python entrenamiento/exportar_onnx.py
+El último paso deja los archivos del modelo en servidor\modelo.
+
+El resultado es orientativo. Si la planta está muy afectada, consulta a un agrónomo.

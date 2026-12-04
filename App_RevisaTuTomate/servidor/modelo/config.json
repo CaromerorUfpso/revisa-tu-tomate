@@ -1,0 +1,41 @@
+{
+  "clasificador": {
+    "clases": [
+      "sano",
+      "plaga",
+      "bacteria"
+    ],
+    "tam": 288,
+    "media": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "desv": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "val_exactitud_balanceada": 0.9314757716887451,
+    "prueba_exactitud_balanceada": 0.9311765053482014
+  },
+  "filtro": {
+    "tam": 224,
+    "media": [
+      0.48145466,
+      0.4578275,
+      0.40821073
+    ],
+    "desv": [
+      0.26862954,
+      0.26130258,
+      0.27577711
+    ],
+    "dim": 512,
+    "n_textos": 69,
+    "n_positivos": 16,
+    "n_banco": 10809,
+    "umbral_prob": 0.5,
+    "umbral_sim": 0.8180448412895203
+  }
+}

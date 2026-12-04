@@ -1,0 +1,17 @@
+{
+  "name": "revisa-tu-tomate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor local que detecta si un tomate está sano, tiene plaga o bacteria",
+  "main": "servidor.js",
+  "type": "module",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^2.4.0",
+    "onnxruntime-node": "^1.30.0",
+    "sharp": "^0.35.4"
+  }
+}

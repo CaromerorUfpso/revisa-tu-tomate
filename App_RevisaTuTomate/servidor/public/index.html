@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisa tu tomate</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
+<style>
+  :root {
+    --tam: 18px;
+    --fondo: #fbf7f2;
+    --tarjeta: #ffffff;
+    --texto: #2b2622;
+    --suave: #6f665f;
+    --borde: #e6ddd3;
+    --rojo: #d6452c;
+    --rojo-osc: #b33820;
+    --verde: #2f8a4c;
+    --verde-bg: #e7f5ec;
+    --ambar: #b86e00;
+    --ambar-bg: #fff3dd;
+    --morado: #8a3c9e;
+    --morado-bg: #f6e9fa;
+    --gris-bg: #f0ece8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1d1a18; --tarjeta: #292522; --texto: #f3eee9; --suave: #b8aea5; --borde: #40392f;
+      --verde-bg: #1f3a28; --ambar-bg: #3d2e12; --morado-bg: #34203b; --gris-bg: #332e2a;
+      --verde: #6fcf8e; --ambar: #f2b04a; --morado: #d49be3;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { font-size: var(--tam); }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .barra {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; max-width: 760px; margin: 0 auto;
+  }
+  .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; }
+  .marca span.icono { font-size: 1.8rem; }
+  .zoom { display: flex; align-items: center; gap: 6px; }
+  .zoom small { color: var(--suave); font-size: .8rem; margin-right: 4px; }
+  .zoom button {
+    width: 2.6rem; height: 2.6rem; border-radius: 12px; border: 2px solid var(--borde);
+    background: var(--tarjeta); color: var(--texto); font-weight: 700; font-size: 1rem; cursor: pointer;
+  }
+  .zoom button:hover { border-color: var(--rojo); }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 12px 0 6px; }
+  .intro { color: var(--suave); margin: 0 0 20px; font-size: 1.05rem; }
+  .tarjeta {
+    background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 22px;
+    padding: 20px; box-shadow: 0 4px 18px rgba(80, 50, 20, .06);
+  }
+  .zona {
+    border: 3px dashed var(--borde); border-radius: 18px; padding: 28px 16px; text-align: center;
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .zona:hover, .zona.encima { border-color: var(--rojo); background: rgba(214, 69, 44, .05); }
+  .zona .grande { font-size: 3.2rem; line-height: 1; }
+  .zona p { margin: 10px 0 0; }
+  .zona .pista { color: var(--suave); font-size: .9rem; }
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 3.4rem; padding: 12px 18px; border-radius: 16px; border: 0;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn-principal { background: var(--rojo); color: #fff; }
+  .btn-principal:hover { background: var(--rojo-osc); }
+  .btn-sec { background: var(--gris-bg); color: var(--texto); }
+  .btn-sec:hover { filter: brightness(.96); }
+  .btn:focus-visible, .zoom button:focus-visible, .zona:focus-visible { outline: 3px solid var(--rojo); outline-offset: 3px; }
+  .solo-movil { display: none; }
+  @media (pointer: coarse) { .solo-movil { display: flex; } }
+  .vista { display: none; }
+  .vista img {
+    display: block; width: 100%; max-height: 55vh; object-fit: contain; border-radius: 14px;
+    background: var(--gris-bg);
+  }
+  .cargando { display: none; text-align: center; padding: 24px 0 6px; font-size: 1.1rem; }
+  .girando {
+    width: 3rem; height: 3rem; margin: 0 auto 12px; border-radius: 50%;
+    border: 5px solid var(--borde); border-top-color: var(--rojo); animation: g 1s linear infinite;
+  }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .resultado { display: none; margin-top: 18px; border-radius: 18px; padding: 20px; }
+  .resultado .cabeza { display: flex; align-items: center; gap: 14px; }
+  .resultado .emoji { font-size: 3rem; line-height: 1; }
+  .resultado h2 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+  .resultado .seguridad { margin: 2px 0 0; font-weight: 600; }
+  .resultado .consejo { margin: 14px 0 0; }
+  .r-sano { background: var(--verde-bg); color: var(--texto); }
+  .r-sano h2 { color: var(--verde); }
+  .r-plaga { background: var(--ambar-bg); }
+  .r-plaga h2 { color: var(--ambar); }
+  .r-bacteria { background: var(--morado-bg); }
+  .r-bacteria h2 { color: var(--morado); }
+  .r-no { background: var(--gris-bg); }
+  .barras { margin-top: 16px; display: grid; gap: 8px; }
+  .fila { display: grid; grid-template-columns: 6.5rem 1fr 3.5rem; align-items: center; gap: 10px; font-size: .95rem; }
+  .pista-barra { height: .8rem; background: rgba(0, 0, 0, .08); border-radius: 99px; overflow: hidden; }
+  .relleno { height: 100%; border-radius: 99px; width: 0; transition: width .6s ease; }
+  .fila b { text-align: right; }
+  .error { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #fde4e0; color: #8c2412; font-weight: 600; }
+  .consejos { margin-top: 26px; }
+  .consejos h3 { font-size: 1.15rem; margin: 0 0 8px; }
+  .consejos ul { margin: 0; padding-left: 1.2rem; color: var(--suave); }
+  .consejos li { margin: 4px 0; }
+  /* ---- calculadora de pérdida económica ---- */
+  .cultivo { margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--gris-bg); }
+  .cultivo h3 { margin: 0 0 4px; font-size: 1.1rem; }
+  .cultivo .pista { margin: 0 0 12px; color: var(--suave); font-size: .9rem; }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .campos label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+  .campos input {
+    font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px;
+    border: 2px solid var(--borde); background: var(--tarjeta); color: var(--texto); width: 100%;
+  }
+  .campos input:focus { outline: none; border-color: var(--rojo); }
+  .perdida { display: none; margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--tarjeta); border: 2px solid var(--borde); }
+  .perdida h3 { margin: 0 0 8px; font-size: 1.1rem; }
+  .perdida .monto { font-size: 1.5rem; font-weight: 800; color: var(--rojo); margin: 4px 0; }
+  .perdida table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 8px; }
+  .perdida td { padding: 5px 0; border-bottom: 1px solid var(--borde); }
+  .perdida td:last-child { text-align: right; font-weight: 600; }
+  .perdida .nota { color: var(--suave); font-size: .8rem; margin: 10px 0 0; }
+  @media (max-width: 520px) { .campos { grid-template-columns: 1fr; } }
+  footer { text-align: center; color: var(--suave); font-size: .82rem; padding: 0 16px 24px; max-width: 760px; margin: 0 auto; }
+  @media (max-width: 520px) {
+    h1 { font-size: 1.5rem; }
+    .botones { grid-template-columns: 1fr; }
+    .marca .nombre { display: none; }
+    .fila { grid-template-columns: 5.5rem 1fr 3rem; }
+  }
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><span class="icono" aria-hidden="true">🍅</span><span class="nombre">Revisa tu tomate</span></div>
+  <div class="zoom" role="group" aria-label="Tamaño de la letra">
+    <small>Letra</small>
+    <button id="menos" type="button" aria-label="Letra más pequeña" title="Letra más pequeña">A−</button>
+    <button id="mas" type="button" aria-label="Letra más grande" title="Letra más grande">A+</button>
+  </div>
+</header>
+
+<main>
+  <h1>¿Tu tomate está sano?</h1>
+  <p class="intro">Sube una foto de la planta, la hoja o el fruto y te decimos si se ve sana, si tiene una plaga o si tiene una bacteria.</p>
+
+  <section class="tarjeta">
+    <input id="archivo" type="file" accept="image/*" hidden>
+    <input id="camara" type="file" accept="image/*" capture="environment" hidden>
+
+    <div id="zona" class="zona" tabindex="0" role="button" aria-label="Elegir una foto">
+      <div class="grande" aria-hidden="true">📷</div>
+      <p><strong>Toca aquí para elegir una foto</strong></p>
+      <p class="pista">o arrástrala a este recuadro</p>
+    </div>
+
+    <div id="vista" class="vista">
+      <img id="imagen" alt="Foto que vas a revisar">
+    </div>
+
+    <div id="cargando" class="cargando" role="status">
+      <div class="girando" aria-hidden="true"></div>
+      Revisando la foto…
+    </div>
+
+    <div id="resultado" class="resultado" aria-live="polite"></div>
+    <div id="perdida" class="perdida" aria-live="polite"></div>
+    <div id="error" class="error" role="alert"></div>
+
+    <div class="cultivo">
+      <h3>💰 Datos de tu cultivo (opcional)</h3>
+      <p class="pista">Con estos datos calculamos cuánto dinero podrías perder si el problema se extiende. Puedes cambiarlos después de ver el resultado.</p>
+      <div class="campos">
+        <label>Hectáreas sembradas
+          <input id="hectareas" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej: 2">
+        </label>
+        <label>Precio de la caja de 25 kg (COP)
+          <input id="precio" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej: 60000">
+        </label>
+        <label>% de plantas afectadas (aprox.)
+          <input id="afectado" type="number" min="0" max="100" step="1" inputmode="numeric" value="10">
+        </label>
+        <label>Rendimiento (toneladas por hectárea)
+          <input id="rendimiento" type="number" min="0" step="1" inputmode="numeric" value="37">
+        </label>
+      </div>
+    </div>
+
+    <div class="botones">
+      <button id="btnElegir" class="btn btn-principal" type="button">🖼️ Elegir foto</button>
+      <button id="btnCamara" class="btn btn-sec solo-movil" type="button">📸 Tomar foto</button>
+      <button id="btnOtra" class="btn btn-sec" type="button" hidden>🔄 Revisar otra foto</button>
+    </div>
+  </section>
+
+  <section class="consejos">
+    <h3>Para que el resultado sea más acertado</h3>
+    <ul>
+      <li>Toma la foto de cerca, con buena luz y sin que salga borrosa.</li>
+      <li>Enfoca la parte que se ve afectada (hojas con manchas, tallo, fruto).</li>
+      <li>Si tienes dudas, prueba con dos o tres fotos distintas de la misma planta.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Resultado orientativo generado por una red neuronal. Si la planta está muy afectada, consulta a un agrónomo.</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const raiz = document.documentElement;
+
+  // ---- tamaño de letra ----
+  const TAMS = [15, 16, 18, 20, 22, 25, 28];
+  let nivel = 2;
+  try { const g = parseInt(localStorage.getItem("tamLetra")); if (g >= 0 && g < TAMS.length) nivel = g; } catch (e) {}
+  const aplicarTam = () => {
+    raiz.style.setProperty("--tam", TAMS[nivel] + "px");
+    $("menos").disabled = nivel === 0; $("mas").disabled = nivel === TAMS.length - 1;
+    try { localStorage.setItem("tamLetra", nivel); } catch (e) {}
+  };
+  $("menos").onclick = () => { if (nivel > 0) { nivel--; aplicarTam(); } };
+  $("mas").onclick = () => { if (nivel < TAMS.length - 1) { nivel++; aplicarTam(); } };
+  aplicarTam();
+
+  // ---- textos de resultado ----
+  const INFO = {
+    sano: {
+      clase: "r-sano", emoji: "✅", titulo: "Se ve sano",
+      consejo: "No vemos señales de plaga ni de bacteria. Sigue revisando tus plantas de vez en cuando."
+    },
+    plaga: {
+      clase: "r-plaga", emoji: "🐛", titulo: "Tiene una plaga",
+      consejo: "Parece daño de insectos o ácaros (por ejemplo minador, mosca blanca, araña roja o gusano del fruto). Revisa el revés de las hojas y los frutos, retira las partes muy dañadas y pide consejo sobre qué control usar."
+    },
+    bacteria: {
+      clase: "r-bacteria", emoji: "🦠", titulo: "Tiene una bacteria",
+      consejo: "Vemos señales de una infección por bacteria (manchas o marchitez). Retira las hojas o plantas dañadas, no las dejes en el suelo y lávate las manos y herramientas después de tocarlas."
+    },
+    no_tomate: {
+      clase: "r-no", emoji: "🤔", titulo: "Esto no es un tomate",
+      consejo: "En la foto no encontramos un tomate, ni su planta ni sus hojas. Prueba con otra foto donde se vea bien el tomate."
+    }
+  };
+  const NOMBRES = { sano: "Sano", plaga: "Plaga", bacteria: "Bacteria" };
+  const COLORES = { sano: "var(--verde)", plaga: "var(--ambar)", bacteria: "var(--morado)" };
+
+  // ---- pérdida económica estimada ----
+  // La red neuronal solo dice QUÉ tiene el tomate. Este cálculo es una capa aparte, después de la predicción.
+  // Fracción de la producción de una planta afectada que se pierde (mínimo, máximo). Supuestos citados en el informe.
+  const FACTOR_DANO = { sano: [0, 0], plaga: [0.20, 0.50], bacteria: [0.20, 0.80] };
+  const KG_POR_CAJA = 25;
+  const CONFIANZA_MINIMA = 0.6;   // por debajo no se calcula: la predicción no es confiable
+
+  function calcularPerdida(clase, confianza, d) {
+    if (confianza < CONFIANZA_MINIMA) return { ok: false, msg: "La red no está segura del diagnóstico, así que no calculamos la pérdida. Prueba con otra foto." };
+    if (clase === "sano") return { ok: true, sano: true };
+    if (!(d.hectareas > 0) || !(d.precio > 0)) return { ok: false, msg: "Escribe las hectáreas y el precio de la caja para calcular la pérdida." };
+    const kg = d.hectareas * d.rendimiento * 1000;           // producción esperada del lote
+    const cajas = kg / KG_POR_CAJA;
+    const valor = cajas * d.precio;                           // valor de la cosecha sin problemas
+    const afectado = Math.min(Math.max(d.afectado, 0), 100) / 100;
+    const [fmin, fmax] = FACTOR_DANO[clase];
+    return {
+      ok: true, kg, cajas, valor,
+      cajasMin: cajas * afectado * fmin, cajasMax: cajas * afectado * fmax,
+      min: valor * afectado * fmin, max: valor * afectado * fmax,
+    };
+  }
+
+  const pesos = n => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+  const entero = n => new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(n);
+  const leerDatos = () => ({
+    hectareas: parseFloat($("hectareas").value), precio: parseFloat($("precio").value),
+    afectado: parseFloat($("afectado").value) || 0, rendimiento: parseFloat($("rendimiento").value) || 37,
+  });
+  let ultimo = null;   // último diagnóstico, para recalcular al cambiar los datos
+
+  function mostrarPerdida() {
+    const caja = $("perdida");
+    if (!ultimo || ultimo.resultado === "no_tomate") { caja.style.display = "none"; return; }
+    const d = leerDatos();
+    const p = calcularPerdida(ultimo.resultado, ultimo.confianza, d);
+    let html = `<h3>💰 Pérdida económica estimada</h3>`;
+    if (!p.ok) html += `<p>${p.msg}</p>`;
+    else if (p.sano) html += `<p>El tomate se ve sano: no estimamos pérdida por ahora.</p>`;
+    else {
+      html += `<p>Si el ${d.afectado} % de tus plantas tiene este problema, podrías perder entre</p>
+        <p class="monto">${pesos(p.min)} y ${pesos(p.max)}</p>
+        <table>
+          <tr><td>Producción esperada</td><td>${entero(p.kg)} kg (${entero(p.cajas)} cajas)</td></tr>
+          <tr><td>Valor de la cosecha sana</td><td>${pesos(p.valor)}</td></tr>
+          <tr><td>Cajas que se podrían perder</td><td>${entero(p.cajasMin)} – ${entero(p.cajasMax)}</td></tr>
+        </table>
+        <p class="nota">Cálculo aproximado: hectáreas × rendimiento × % afectado × daño típico de ${ultimo.resultado === "plaga" ? "una plaga (20–50 %)" : "una bacteria (20–80 %)"}. No reemplaza la visita de un agrónomo.</p>`;
+    }
+    caja.innerHTML = html;
+    caja.style.display = "block";
+  }
+
+  // Recuerda los datos del cultivo en este navegador
+  const CAMPOS = ["hectareas", "precio", "afectado", "rendimiento"];
+  CAMPOS.forEach(id => {
+    try { const v = localStorage.getItem("cultivo_" + id); if (v !== null && v !== "") $(id).value = v; } catch (e) {}
+    $(id).addEventListener("input", () => {
+      try { localStorage.setItem("cultivo_" + id, $(id).value); } catch (e) {}
+      mostrarPerdida();
+    });
+  });
+
+  const palabraSeguridad =c => c >= 0.85 ? "Estamos bastante seguros" : c >= 0.6 ? "Es lo más probable" : "No estamos muy seguros, prueba con otra foto";
+
+  function mostrarResultado(r) {
+    const info = INFO[r.resultado];
+    const caja = $("resultado");
+    caja.className = "resultado " + info.clase;
+    let html = `<div class="cabeza"><div class="emoji" aria-hidden="true">${info.emoji}</div><div><h2>${info.titulo}</h2>`;
+    if (r.confianza !== undefined) html += `<p class="seguridad">${palabraSeguridad(r.confianza)} (${Math.round(r.confianza * 100)} %)</p>`;
+    html += `</div></div><p class="consejo">${info.consejo}</p>`;
+    if (r.probabilidades) {
+      html += `<div class="barras">`;
+      for (const c of ["sano", "plaga", "bacteria"]) {
+        const v = Math.round(r.probabilidades[c] * 100);
+        html += `<div class="fila"><span>${NOMBRES[c]}</span><div class="pista-barra"><div class="relleno" data-v="${v}" style="background:${COLORES[c]}"></div></div><b>${v} %</b></div>`;
+      }
+      html += `</div>`;
+    }
+    caja.innerHTML = html;
+    caja.style.display = "block";
+    ultimo = r;
+    mostrarPerdida();
+    requestAnimationFrame(() => caja.querySelectorAll(".relleno").forEach(b => b.style.width = b.dataset.v + "%"));
+    caja.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function reiniciar() {
+    $("zona").style.display = "block";
+    ["vista", "resultado", "perdida", "error", "cargando"].forEach(id => $(id).style.display = "none");
+    ultimo = null;
+    $("btnOtra").hidden = true; $("btnElegir").hidden = false;
+    $("btnCamara").style.display = "";
+    $("archivo").value = ""; $("camara").value = "";
+  }
+
+  async function analizar(archivo) {
+    if (!archivo) return;
+    if (!archivo.type.startsWith("image/")) {
+      $("error").textContent = "Ese archivo no es una foto. Elige una imagen (JPG o PNG).";
+      $("error").style.display = "block"; return;
+    }
+    $("imagen").src = URL.createObjectURL(archivo);
+    $("zona").style.display = "none";
+    $("vista").style.display = "block";
+    $("resultado").style.display = "none";
+    $("perdida").style.display = "none";
+    ultimo = null;
+    $("error").style.display = "none";
+    $("cargando").style.display = "block";
+    $("btnElegir").hidden = true; $("btnCamara").style.display = "none";
+
+    const datos = new FormData();
+    datos.append("foto", archivo);
+    try {
+      const resp = await fetch("/analizar", { method: "POST", body: datos });
+      const r = await resp.json();
+      if (!resp.ok) throw new Error(r.error || "Algo salió mal.");
+      mostrarResultado(r);
+    } catch (e) {
+      $("error").textContent = e.message.includes("fetch") ? "No hay conexión con el programa. Asegúrate de que la ventana negra siga abierta." : e.message;
+      $("error").style.display = "block";
+    } finally {
+      $("cargando").style.display = "none";
+      $("btnOtra").hidden = false;
+    }
+  }
+
+  const abrir = () => $("archivo").click();
+  $("zona").onclick = abrir;
+  $("zona").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } };
+  $("btnElegir").onclick = abrir;
+  $("btnCamara").onclick = () => $("camara").click();
+  $("btnOtra").onclick = reiniciar;
+  $("archivo").onchange = e => analizar(e.target.files[0]);
+  $("camara").onchange = e => analizar(e.target.files[0]);
+
+  const zona = $("zona");
+  ["dragenter", "dragover"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add("encima"); }));
+  ["dragleave", "drop"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove("encima"); }));
+  zona.addEventListener("drop", e => analizar(e.dataTransfer.files[0]));
+  // Permite soltar la foto en cualquier parte de la página
+  document.addEventListener("dragover", e => e.preventDefault());
+  document.addEventListener("drop", e => { e.preventDefault(); if (e.target !== zona && e.dataTransfer.files[0]) analizar(e.dataTransfer.files[0]); });
+})();
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@ revisa-tu-tomate/
 
 GitHub no acepta archivos de más de 100 MB, así que los modelos entrenados, el zip de datos y los modelos ONNX de la aplicación no están en el repositorio. Están en la carpeta de entrega en Google Drive, con la misma estructura de carpetas:
 
-**Enlace a la carpeta completa:** (pegar aquí el enlace de Drive)
+Enlace a la carpeta completa:https://drive.google.com/drive/folders/1dHs7b0dyjx2Kow5smNzVQSEAneh28qJK?usp=sharing
 
 | Archivo | Tamaño | Va en |
 |---|---|---|
